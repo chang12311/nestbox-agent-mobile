@@ -54,7 +54,6 @@
         账号密码登录
       </button>
       <text v-if="error" class="error">{{ error }}</text>
-      <text class="tip">与网页后台 /agent 使用同一租户账号</text>
     </view>
   </view>
 </template>
@@ -78,7 +77,7 @@ export default {
   },
   onShow() {
     if (getToken()) {
-      uni.switchTab({ url: '/pages/devices/devices' })
+      uni.switchTab({ url: '/pages/revenue/revenue' })
       return
     }
     this.loadCaptcha()
@@ -119,7 +118,7 @@ export default {
         setAuth(data.token, data.tenant)
         uni.showToast({ title: '登录成功', icon: 'success' })
         setTimeout(() => {
-          uni.switchTab({ url: '/pages/devices/devices' })
+          uni.switchTab({ url: '/pages/revenue/revenue' })
         }, 300)
       } catch (e) {
         this.error = e.message || '登录失败'
@@ -134,12 +133,14 @@ export default {
 
 <style scoped>
 .page {
-  min-height: 100vh;
-  padding: 72rpx 48rpx 48rpx;
+  height: 100vh;
+  padding: 48rpx 48rpx 32rpx;
   background: #ffffff;
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
 }
 .decor {
   position: absolute;
@@ -148,25 +149,25 @@ export default {
   pointer-events: none;
 }
 .decor-a {
-  width: 220rpx;
-  height: 220rpx;
+  width: 180rpx;
+  height: 180rpx;
   right: -40rpx;
-  top: 120rpx;
+  top: 100rpx;
   transform: rotate(28deg);
 }
 .decor-b {
-  width: 160rpx;
-  height: 160rpx;
+  width: 130rpx;
+  height: 130rpx;
   left: -50rpx;
-  top: 360rpx;
+  top: 280rpx;
   transform: rotate(-18deg);
   background: linear-gradient(145deg, rgba(64, 158, 255, 0.12), rgba(64, 158, 255, 0.02));
 }
 .decor-c {
-  width: 280rpx;
-  height: 120rpx;
+  width: 220rpx;
+  height: 100rpx;
   right: 40rpx;
-  bottom: 220rpx;
+  bottom: 160rpx;
   transform: rotate(12deg);
   opacity: 0.7;
 }
@@ -176,6 +177,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 16rpx;
+  flex-shrink: 0;
 }
 .logo {
   width: 56rpx;
@@ -200,51 +202,55 @@ export default {
 .hero-art {
   position: relative;
   z-index: 1;
-  height: 360rpx;
+  flex: 1;
+  min-height: 0;
+  max-height: 320rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 40rpx 0 20rpx;
+  margin: 16rpx 0 8rpx;
 }
 .crystal {
-  width: 260rpx;
-  height: 260rpx;
-  border-radius: 40rpx;
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 36rpx;
   background: linear-gradient(160deg, #eaf3ff 0%, #d7e9ff 45%, #c5dcff 100%);
   transform: rotate(12deg);
   box-shadow:
-    20rpx 28rpx 60rpx rgba(47, 128, 255, 0.18),
+    16rpx 22rpx 48rpx rgba(47, 128, 255, 0.18),
     inset 0 0 0 2rpx rgba(255, 255, 255, 0.7);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .crystal-inner {
-  width: 140rpx;
-  height: 140rpx;
-  border-radius: 28rpx;
+  width: 110rpx;
+  height: 110rpx;
+  border-radius: 24rpx;
   background: #2f80ff;
   transform: rotate(-12deg);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 16rpx 30rpx rgba(47, 128, 255, 0.35);
+  box-shadow: 0 14rpx 26rpx rgba(47, 128, 255, 0.35);
 }
 .crystal-mark {
   color: #fff;
-  font-size: 64rpx;
+  font-size: 52rpx;
   font-weight: 800;
 }
 .form {
   position: relative;
   z-index: 1;
-  margin-top: 12rpx;
+  flex-shrink: 0;
+  margin-top: auto;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 .field {
-  margin-bottom: 24rpx;
+  margin-bottom: 20rpx;
 }
 .input {
-  height: 96rpx;
+  height: 88rpx;
   padding: 0 32rpx;
   border-radius: 999rpx;
   background: #f5f7fb;
@@ -265,7 +271,7 @@ export default {
 }
 .captcha-side {
   width: 200rpx;
-  height: 96rpx;
+  height: 88rpx;
   flex-shrink: 0;
   border-radius: 999rpx;
   background: #f5f7fb;
@@ -279,9 +285,9 @@ export default {
   height: 56rpx;
 }
 .btn {
-  margin-top: 12rpx;
-  height: 96rpx;
-  line-height: 96rpx;
+  margin-top: 8rpx;
+  height: 88rpx;
+  line-height: 88rpx;
   border-radius: 999rpx;
   background: #2f80ff;
   color: #fff;
@@ -294,16 +300,9 @@ export default {
 }
 .error {
   display: block;
-  margin-top: 20rpx;
+  margin-top: 16rpx;
   text-align: center;
   color: #dc2626;
   font-size: 26rpx;
-}
-.tip {
-  display: block;
-  margin-top: 28rpx;
-  text-align: center;
-  font-size: 22rpx;
-  color: #9aa3b2;
 }
 </style>

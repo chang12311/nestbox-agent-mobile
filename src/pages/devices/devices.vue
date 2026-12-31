@@ -49,13 +49,16 @@
         </view>
       </view>
     </view>
+    <AppTabBar current="/pages/devices/devices" />
   </view>
 </template>
 
 <script>
 import { getToken, request } from '../../utils/request.js'
+import AppTabBar from '../../components/AppTabBar.vue'
 
 export default {
+  components: { AppTabBar },
   data() {
     return {
       loading: false,
@@ -64,6 +67,7 @@ export default {
     }
   },
   onShow() {
+    uni.hideTabBar({ animation: false })
     if (!getToken()) {
       uni.reLaunch({ url: '/pages/login/login' })
       return
@@ -95,7 +99,7 @@ export default {
 
 <style scoped>
 .page {
-  padding: 24rpx 24rpx 40rpx;
+  padding: 24rpx 24rpx calc(140rpx + env(safe-area-inset-bottom));
 }
 .stats {
   display: grid;

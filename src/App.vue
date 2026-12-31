@@ -3,6 +3,11 @@ import { getToken } from './utils/request.js'
 
 export default {
   onLaunch() {
+    try {
+      uni.hideTabBar({ animation: false })
+    } catch (e) {
+      // ignore
+    }
     const token = getToken()
     const pages = getCurrentPages()
     const route = pages.length ? pages[pages.length - 1].route : ''

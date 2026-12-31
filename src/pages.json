@@ -4,7 +4,17 @@
       "path": "pages/login/login",
       "style": {
         "navigationStyle": "custom",
-        "navigationBarTitleText": "登录"
+        "navigationBarTitleText": "登录",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/revenue/revenue",
+      "style": {
+        "navigationBarTitleText": "营业额",
+        "enablePullDownRefresh": true,
+        "navigationBarBackgroundColor": "#ffffff",
+        "navigationBarTextStyle": "black"
       }
     },
     {
@@ -17,9 +27,25 @@
       }
     },
     {
+      "path": "pages/download/download",
+      "style": {
+        "navigationBarTitleText": "下载",
+        "navigationBarBackgroundColor": "#ffffff",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
       "path": "pages/mine/mine",
       "style": {
         "navigationBarTitleText": "我的",
+        "navigationBarBackgroundColor": "#ffffff",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/wallet/wallet",
+      "style": {
+        "navigationBarTitleText": "钱包",
         "navigationBarBackgroundColor": "#ffffff",
         "navigationBarTextStyle": "black"
       }
@@ -36,12 +62,28 @@
     "selectedColor": "#1f6b4f",
     "backgroundColor": "#ffffff",
     "borderStyle": "black",
+    "height": "56px",
+    "iconWidth": "28px",
+    "fontSize": "12px",
+    "spacing": "3px",
     "list": [
+      {
+        "pagePath": "pages/revenue/revenue",
+        "text": "营业额",
+        "iconPath": "static/tab-revenue.png",
+        "selectedIconPath": "static/tab-revenue-active.png"
+      },
       {
         "pagePath": "pages/devices/devices",
         "text": "设备",
         "iconPath": "static/tab-device.png",
         "selectedIconPath": "static/tab-device-active.png"
+      },
+      {
+        "pagePath": "pages/download/download",
+        "text": "下载",
+        "iconPath": "static/tab-download.png",
+        "selectedIconPath": "static/tab-download-active.png"
       },
       {
         "pagePath": "pages/mine/mine",
