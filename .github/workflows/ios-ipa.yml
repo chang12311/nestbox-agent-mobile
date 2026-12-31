@@ -1,0 +1,86 @@
+name: Build iOS IPA for resign
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, build/ios-ipa, build/ios-src]
+
+jobs:
+  ipa:
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Build H5
+        run: npm run build:h5
+
+      - name: Add Capacitor iOS
+        run: |
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Build unsigned iphoneos app
+        working-directory: ios/App
+        run: |
+          set -euo pipefail
+          xcodebuild -list
+          # Prefer workspace if CocoaPods created one; otherwise use project.
+          if [ -f App.xcworkspace/contents.xcworkspacedata ]; then
+            PROJECT_ARGS=(-workspace App.xcworkspace -scheme App)
+          else
+            PROJECT_ARGS=(-project App.xcodeproj -scheme App)
+          fi
+
+          xcodebuild \
+            "${PROJECT_ARGS[@]}" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath derivedData \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build | xcpretty || true
+
+          # Fallback without xcpretty if pipe failed silently
+          if [ ! -d derivedData/Build/Products/Release-iphoneos ]; then
+            xcodebuild \
+              "${PROJECT_ARGS[@]}" \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath derivedData \
+              -destination 'generic/platform=iOS' \
+              CODE_SIGN_IDENTITY="" \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_ALLOWED=NO \
+              build
+          fi
+
+          APP_PATH=$(find derivedData/Build/Products -type d -name "*.app" | head -n 1)
+          echo "APP_PATH=$APP_PATH"
+          test -n "$APP_PATH"
+          test -d "$APP_PATH"
+
+          rm -rf Payload
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r ../../租户柜机_iOS_unsigned_v1.0.0.ipa Payload
+          ls -lh ../../租户柜机_iOS_unsigned_v1.0.0.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-mobile-ios-ipa
+          path: 租户柜机_iOS_unsigned_v1.0.0.ipa
+          if-no-files-found: error
