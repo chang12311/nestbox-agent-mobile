@@ -1,0 +1,11 @@
+{
+  "appId": "com.nestbox.agentmobile",
+  "appName": "租户柜机",
+  "webDir": "dist/build/h5",
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "automatic"
+  }
+}

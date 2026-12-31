@@ -1,0 +1,11 @@
+node_modules/
+unpackage/
+dist/
+.DS_Store
+*.log
+.hbuilderx/
+ios/App/Pods/
+ios/App/build/
+*.ipa
+.idea/
+.vscode/

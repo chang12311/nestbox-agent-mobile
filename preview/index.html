@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>租户手机端预览</title>
+  <style>
+    :root {
+      --blue: #2f80ff;
+      --ink: #122033;
+      --muted: #8a94a6;
+      --line: #eef2f6;
+      --bg: #f3f5f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #dfe5ec;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      padding: 24px 12px;
+    }
+    .phone {
+      width: 390px;
+      max-width: 100%;
+      height: 780px;
+      max-height: 92vh;
+      background: #fff;
+      border-radius: 36px;
+      box-shadow: 0 30px 80px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+      position: relative;
+      border: 10px solid #111827;
+      display: flex;
+      flex-direction: column;
+    }
+    .screen { flex: 1; overflow: hidden; position: relative; background: var(--bg); }
+    .page { position: absolute; inset: 0; display: none; overflow: auto; }
+    .page.active { display: block; }
+
+    /* ===== Login UI ===== */
+    .login-page {
+      background: #fff;
+      padding: 42px 28px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .login-page .decor {
+      position: absolute;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(64,158,255,.16), rgba(64,158,255,.04));
+      pointer-events: none;
+    }
+    .login-page .decor-a { width: 120px; height: 120px; right: -20px; top: 70px; transform: rotate(28deg); }
+    .login-page .decor-b { width: 90px; height: 90px; left: -30px; top: 210px; transform: rotate(-18deg); background: linear-gradient(145deg, rgba(64,158,255,.12), rgba(64,158,255,.02)); }
+    .login-page .decor-c { width: 150px; height: 70px; right: 24px; bottom: 140px; transform: rotate(12deg); opacity: .7; }
+    .brand {
+      position: relative; z-index: 1;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .logo {
+      width: 30px; height: 30px; border-radius: 8px; background: var(--blue);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700;
+      box-shadow: 0 6px 14px rgba(47,128,255,.28);
+    }
+    .brand-text { font-size: 14px; color: #334155; font-weight: 600; }
+    .hero-art {
+      position: relative; z-index: 1;
+      height: 200px; display: flex; align-items: center; justify-content: center;
+      margin: 18px 0 8px;
+    }
+    .crystal {
+      width: 140px; height: 140px; border-radius: 24px;
+      background: linear-gradient(160deg, #eaf3ff 0%, #d7e9ff 45%, #c5dcff 100%);
+      transform: rotate(12deg);
+      box-shadow: 12px 16px 36px rgba(47,128,255,.18), inset 0 0 0 1px rgba(255,255,255,.7);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .crystal-inner {
+      width: 72px; height: 72px; border-radius: 16px; background: var(--blue);
+      transform: rotate(-12deg);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 32px; font-weight: 800;
+      box-shadow: 0 10px 18px rgba(47,128,255,.35);
+    }
+    .form { position: relative; z-index: 1; margin-top: 8px; }
+    .form label { display: block; margin-bottom: 12px; }
+    .form input {
+      width: 100%; height: 48px; border: 0; border-radius: 999px;
+      background: #f5f7fb; padding: 0 18px; font-size: 15px; outline: none; color: var(--ink);
+    }
+    .form input:focus { box-shadow: 0 0 0 3px rgba(47,128,255,.14); }
+    .captcha-row {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .captcha-row input { flex: 1; min-width: 0; }
+    .captcha-side {
+      width: 110px; height: 48px; flex-shrink: 0; border-radius: 999px;
+      background: #f5f7fb; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; cursor: pointer; user-select: none;
+    }
+    .captcha-img {
+      width: 88px; height: 32px; object-fit: contain; display: block; background: transparent;
+    }
+    .btn {
+      width: 100%; height: 48px; border: 0; border-radius: 999px;
+      background: var(--blue); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 10px 22px rgba(47,128,255,.28); margin-top: 4px;
+    }
+    .btn:disabled { opacity: .6; }
+    .msg { margin-top: 12px; min-height: 18px; text-align: center; font-size: 13px; color: #dc2626; }
+    .login-tip { margin-top: 16px; text-align: center; font-size: 12px; color: #9aa3b2; }
+
+    /* ===== Inner pages ===== */
+    .nav {
+      height: 48px; background: #fff; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px;
+    }
+    .content { padding: 12px; padding-bottom: 76px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat {
+      background: #fff; border: 1px solid var(--line); border-radius: 12px;
+      text-align: center; padding: 10px 4px;
+    }
+    .stat b { display: block; font-size: 18px; }
+    .stat span { font-size: 11px; color: var(--muted); }
+    .device {
+      background: #fff; border: 1px solid var(--line); border-radius: 14px;
+      padding: 14px; margin-bottom: 10px;
+    }
+    .device .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .device h3 { font-size: 16px; }
+    .badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; }
+    .on { background: #eff6ff; color: #1d4ed8; }
+    .off { background: #fff7ed; color: #c2410c; }
+    .meta { margin-top: 6px; font-size: 12px; color: var(--muted); }
+    .tag { display: inline-block; margin-top: 10px; background: #eff6ff; color: #1d4ed8; font-size: 11px; padding: 3px 8px; border-radius: 999px; }
+    .nums {
+      margin-top: 12px; display: grid; grid-template-columns: repeat(3, 1fr);
+      background: #f8fafc; border-radius: 10px; padding: 10px 4px; text-align: center;
+    }
+    .nums b { display: block; font-size: 15px; }
+    .nums span { font-size: 11px; color: var(--muted); }
+    .empty { text-align: center; color: var(--muted); padding: 48px 12px; }
+    .profile {
+      display: flex; gap: 14px; align-items: center; background: #fff;
+      border: 1px solid var(--line); border-radius: 14px; padding: 18px 14px;
+    }
+    .avatar {
+      width: 52px; height: 52px; border-radius: 14px; background: var(--blue);
+      color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700;
+    }
+    .profile .name { font-size: 18px; font-weight: 700; }
+    .profile .user { margin-top: 4px; font-size: 13px; color: var(--muted); }
+    .info-card {
+      margin-top: 12px; background: #fff; border: 1px solid var(--line);
+      border-radius: 14px; padding: 4px 16px;
+    }
+    .info-card .item {
+      display: flex; justify-content: space-between; gap: 12px;
+      padding: 14px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px;
+    }
+    .info-card .item:last-child { border-bottom: 0; }
+    .info-card .k { color: var(--muted); }
+    .logout {
+      margin-top: 24px; width: 100%; height: 46px; border-radius: 999px;
+      border: 1px solid #fecaca; background: #fff; color: #b91c1c; font-weight: 600; cursor: pointer;
+    }
+    .tabbar {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 58px;
+      background: #fff; border-top: 1px solid #e5eaf0;
+      display: none; grid-template-columns: 1fr 1fr;
+    }
+    .tabbar.show { display: grid; }
+    .tab {
+      border: 0; background: transparent; color: var(--muted); font-size: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
+    }
+    .tab.active { color: var(--blue); font-weight: 700; }
+    .tab svg { width: 22px; height: 22px; }
+    .tip {
+      position: fixed; left: 16px; bottom: 16px; background: rgba(15,23,42,.88); color: #fff;
+      padding: 10px 14px; border-radius: 12px; font-size: 12px; line-height: 1.5; max-width: 280px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="screen">
+      <div id="page-login" class="page login-page active">
+        <div class="decor decor-a"></div>
+        <div class="decor decor-b"></div>
+        <div class="decor decor-c"></div>
+        <div class="brand">
+          <div class="logo">柜</div>
+          <div class="brand-text">管柜机，用租户端</div>
+        </div>
+        <div class="hero-art">
+          <div class="crystal"><div class="crystal-inner">柜</div></div>
+        </div>
+        <div class="form">
+          <label><input id="username" placeholder="请输入账号" /></label>
+          <label><input id="password" type="password" placeholder="请输入密码" /></label>
+          <label>
+            <div class="captcha-row">
+              <input id="captcha" maxlength="6" placeholder="安全验证码" />
+              <div class="captcha-side" id="captchaRefresh" title="点击刷新">
+                <img id="captchaImg" class="captcha-img" alt="验证码" />
+              </div>
+            </div>
+          </label>
+          <button class="btn" id="loginBtn">账号密码登录</button>
+          <div class="msg" id="loginMsg"></div>
+          <div class="login-tip">与网页后台 /agent 使用同一租户账号</div>
+        </div>
+      </div>
+
+      <div id="page-devices" class="page">
+        <div class="nav">设备</div>
+        <div class="content">
+          <div class="stats">
+            <div class="stat"><b id="stTotal">0</b><span>设备</span></div>
+            <div class="stat"><b id="stOnline" style="color:var(--blue)">0</b><span>在线</span></div>
+            <div class="stat"><b id="stFree">0</b><span>空闲格</span></div>
+            <div class="stat"><b id="stOcc">0</b><span>占用格</span></div>
+          </div>
+          <div id="deviceList"></div>
+        </div>
+      </div>
+
+      <div id="page-mine" class="page">
+        <div class="nav">我的</div>
+        <div class="content">
+          <div class="profile">
+            <div class="avatar" id="avatar">租</div>
+            <div>
+              <div class="name" id="tenantName">租户</div>
+              <div class="user" id="tenantUser">账号 -</div>
+            </div>
+          </div>
+          <div class="info-card">
+            <div class="item"><span class="k">联系人</span><span id="tenantContact">-</span></div>
+            <div class="item"><span class="k">绑定设备</span><span id="tenantCount">0 台</span></div>
+            <div class="item"><span class="k">最近登录</span><span id="tenantLogin">-</span></div>
+            <div class="item"><span class="k">备注</span><span id="tenantRemark">无</span></div>
+          </div>
+          <button class="logout" id="logoutBtn">退出登录</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabbar" id="tabbar">
+      <button class="tab active" data-tab="devices">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/><rect x="9" y="7" width="6" height="4"/><circle cx="12" cy="16" r="1.2" fill="currentColor"/></svg>
+        设备
+      </button>
+      <button class="tab" data-tab="mine">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/></svg>
+        我的
+      </button>
+    </div>
+  </div>
+
+  <div class="tip">登录页已按参考 UI 更新 · 刷新即可看到<br>接口：opvo.duoduoshouhou.cn/api/agent</div>
+
+  <script>
+    const API = 'https://opvo.duoduoshouhou.cn/api/agent';
+    let captchaId = '';
+    let token = localStorage.getItem('agent_preview_token') || '';
+    const $ = (id) => document.getElementById(id);
+
+    async function api(path, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      if (token) headers.Authorization = 'Bearer ' + token;
+      const res = await fetch(API + path, {
+        method: options.method || 'GET',
+        headers,
+        body: options.body ? JSON.stringify(options.body) : undefined,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === false) throw new Error(data.message || '请求失败');
+      return data;
+    }
+
+    function show(page) {
+      document.querySelectorAll('.page').forEach((el) => el.classList.remove('active'));
+      $('page-' + page).classList.add('active');
+      const bar = $('tabbar');
+      if (page === 'login') {
+        bar.classList.remove('show');
+      } else {
+        bar.classList.add('show');
+        document.querySelectorAll('.tab').forEach((t) => {
+          t.classList.toggle('active', t.dataset.tab === page);
+        });
+      }
+    }
+
+    function stripCaptchaBg(dataUrl) {
+      if (!dataUrl || dataUrl.indexOf('base64,') < 0) return dataUrl;
+      try {
+        const b64 = dataUrl.split('base64,')[1];
+        let svg = atob(b64);
+        svg = svg.replace(/<rect\b[^>]*\/?>/gi, '');
+        return 'data:image/svg+xml;base64,' + btoa(svg);
+      } catch (e) {
+        return dataUrl;
+      }
+    }
+
+    async function loadCaptcha() {
+      try {
+        const data = await api('/captcha');
+        captchaId = data.captcha_id || '';
+        $('captchaImg').src = stripCaptchaBg(data.image || '');
+        $('captcha').value = '';
+      } catch (e) {
+        $('loginMsg').textContent = e.message || '验证码加载失败';
+      }
+    }
+
+    async function loadDevices() {
+      const data = await api('/cabinets');
+      const s = data.stats || {};
+      $('stTotal').textContent = s.total || 0;
+      $('stOnline').textContent = s.online || 0;
+      $('stFree').textContent = s.free || 0;
+      $('stOcc').textContent = s.occupied || 0;
+      const list = data.list || [];
+      if (!list.length) {
+        $('deviceList').innerHTML = '<div class="empty">暂无绑定设备</div>';
+        return;
+      }
+      $('deviceList').innerHTML = list.map((item) => `
+        <div class="device">
+          <div class="row">
+            <h3>${escapeHtml(item.name || item.cabinet_id)}</h3>
+            <span class="badge ${item.online ? 'on' : 'off'}">${item.online ? '在线' : '离线'}</span>
+          </div>
+          <div class="meta">编号 ${escapeHtml(item.cabinet_id || '')}</div>
+          ${item.location ? `<div class="meta">位置 ${escapeHtml(item.location)}</div>` : ''}
+          <span class="tag">${escapeHtml(item.vendor_label || item.vendor || '未知厂商')}</span>
+          <div class="nums">
+            <div><b>${item.box_total || 0}</b><span>总格口</span></div>
+            <div><b>${item.free_count || 0}</b><span>空闲</span></div>
+            <div><b>${item.occupied_count || 0}</b><span>占用</span></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadMine() {
+      const data = await api('/profile');
+      const t = data.tenant || {};
+      const name = t.name || '租户';
+      $('avatar').textContent = String(name).slice(0, 1);
+      $('tenantName').textContent = name;
+      $('tenantUser').textContent = '账号 ' + (t.username || '-');
+      $('tenantContact').textContent = t.contact || '未填写';
+      $('tenantCount').textContent = ((data.stats && data.stats.cabinet_count) || 0) + ' 台';
+      $('tenantLogin').textContent = t.last_login_at || '-';
+      $('tenantRemark').textContent = t.remark || '无';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    $('captchaRefresh').onclick = loadCaptcha;
+    $('loginBtn').onclick = async () => {
+      const msg = $('loginMsg');
+      const btn = $('loginBtn');
+      msg.textContent = '';
+      btn.disabled = true;
+      try {
+        const data = await api('/login', {
+          method: 'POST',
+          body: {
+            username: $('username').value.trim(),
+            password: $('password').value,
+            captcha: $('captcha').value.trim(),
+            captcha_id: captchaId,
+          },
+        });
+        token = data.token || '';
+        localStorage.setItem('agent_preview_token', token);
+        show('devices');
+        await loadDevices();
+      } catch (e) {
+        msg.textContent = e.message || '登录失败';
+        loadCaptcha();
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    document.querySelectorAll('.tab').forEach((tab) => {
+      tab.onclick = async () => {
+        const page = tab.dataset.tab;
+        show(page);
+        try {
+          if (page === 'devices') await loadDevices();
+          if (page === 'mine') await loadMine();
+        } catch (e) {
+          alert(e.message || '加载失败');
+          if (String(e.message).includes('登录')) {
+            token = '';
+            localStorage.removeItem('agent_preview_token');
+            show('login');
+            loadCaptcha();
+          }
+        }
+      };
+    });
+
+    $('logoutBtn').onclick = async () => {
+      try { await api('/logout', { method: 'POST' }); } catch (e) {}
+      token = '';
+      localStorage.removeItem('agent_preview_token');
+      show('login');
+      loadCaptcha();
+    };
+
+    (async () => {
+      if (token) {
+        try {
+          show('devices');
+          await loadDevices();
+          return;
+        } catch (e) {
+          token = '';
+          localStorage.removeItem('agent_preview_token');
+        }
+      }
+      show('login');
+      loadCaptcha();
+    })();
+  </script>
+</body>
+</html>
